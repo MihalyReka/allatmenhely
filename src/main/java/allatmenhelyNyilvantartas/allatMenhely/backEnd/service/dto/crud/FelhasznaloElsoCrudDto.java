@@ -12,7 +12,7 @@ public class FelhasznaloElsoCrudDto {
     private String username;
 
     @NotBlank
-    @Size(min = 7, max = 30,message = "A jelszónak legalább 8 karakter hosszúnak kell lennie!")
+    @Size(min = 7, max = 30,message = "A jelszónak legalább 7 karakter hosszúnak kell lennie!")
     private String password;
 
     @NotBlank
