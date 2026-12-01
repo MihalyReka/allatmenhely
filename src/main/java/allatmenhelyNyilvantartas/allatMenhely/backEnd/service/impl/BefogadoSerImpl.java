@@ -1,14 +1,10 @@
 package allatmenhelyNyilvantartas.allatMenhely.backEnd.service.impl;
 
-import allatmenhelyNyilvantartas.allatMenhely.backEnd.data.entity.AnimalEnti;
-import allatmenhelyNyilvantartas.allatMenhely.backEnd.data.entity.BefogadoEnti;
-import allatmenhelyNyilvantartas.allatMenhely.backEnd.data.entity.FelhasznaloEnti;
-import allatmenhelyNyilvantartas.allatMenhely.backEnd.data.repository.AnimalRepo;
-import allatmenhelyNyilvantartas.allatMenhely.backEnd.data.repository.BefogadoRepo;
-import allatmenhelyNyilvantartas.allatMenhely.backEnd.data.repository.FelhasznaloRepo;
+import allatmenhelyNyilvantartas.allatMenhely.backEnd.data.entity.*;
+import allatmenhelyNyilvantartas.allatMenhely.backEnd.data.enums.Role;
+import allatmenhelyNyilvantartas.allatMenhely.backEnd.data.repository.*;
 import allatmenhelyNyilvantartas.allatMenhely.backEnd.service.BefogadoService;
-import allatmenhelyNyilvantartas.allatMenhely.backEnd.service.dto.crud.BefogadoCrudDto;
-import allatmenhelyNyilvantartas.allatMenhely.backEnd.service.dto.crud.BefogadoTeljesLekeresDto;
+import allatmenhelyNyilvantartas.allatMenhely.backEnd.service.dto.crud.*;
 import allatmenhelyNyilvantartas.allatMenhely.backEnd.service.dto.display.BefogadoDisplayDto;
 import allatmenhelyNyilvantartas.allatMenhely.backEnd.service.mapper.BefogadoMapper;
 import jakarta.transaction.Transactional;
@@ -26,6 +22,7 @@ public class BefogadoSerImpl implements BefogadoService {
     private final BefogadoMapper befogadoMapper;
     private  final FelhasznaloRepo felhasznaloRepo;
     private  final AnimalRepo animalRepo;
+    private final DolgozoRepo dolgozoRepo;
 
 
     @Override
@@ -105,10 +102,52 @@ public class BefogadoSerImpl implements BefogadoService {
 
             befogadoRepo.delete(befogado);
         }
+
+    @Override
+    @Transactional
+    public void athelyezesDolgozova(Long id) {
+
+        BefogadoEnti befogado = befogadoRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException(
+                        "A megadott befogadó nem található!"
+                ));
+
+        FelhasznaloEnti felhasznalo = felhasznaloRepo.findByBefogado_Id(id)
+                .orElseThrow(() -> new RuntimeException(
+                        "A befogadóhoz nem tartozik felhasználói fiók!"
+                ));
+
+        DolgozoEnti dolgozo = new DolgozoEnti();
+
+        dolgozo.setNev(befogado.getNev());
+        dolgozo.setNeme(befogado.getNeme());
+        dolgozo.setSzDatum(befogado.getSzDatum());
+        dolgozo.setTelefonSzam(befogado.getTelefonSzam());
+        dolgozo.setEmail(befogado.getEmail());
+        dolgozo.setBeosztas("Kezdő");
+
+        DolgozoEnti mentettDolgozo = dolgozoRepo.save(dolgozo);
+
+        felhasznalo.setDolgozo(mentettDolgozo);
+        felhasznalo.setBefogado(null);
+        felhasznalo.setRole(Role.DOLGOZO);
+
+        felhasznaloRepo.save(felhasznalo);
+        List<AnimalEnti> allatok = animalRepo.findByAdopter_Id(id);
+
+        for (AnimalEnti allat : allatok) {
+            allat.setAdopter(null);
+        }
+
+        animalRepo.saveAll(allatok);
+
+        befogadoRepo.delete(befogado);
+    }
 //    public void deleteBefogado(Long id) {
 //        BefogadoEnti befogado = befogadoRepo.findById(id)
 //                .orElseThrow(() -> new RuntimeException("A megadott befogadó nem található!"));
 //
 //        befogadoRepo.delete(befogado);
 //    }
+
 }

@@ -6,6 +6,8 @@ import allatmenhelyNyilvantartas.allatMenhely.backEnd.service.dto.crud.BefogadoT
 import allatmenhelyNyilvantartas.allatMenhely.backEnd.service.dto.display.BefogadoDisplayDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -44,6 +46,12 @@ public class BefogadoCont {
             @PathVariable Long id,
             @Valid @RequestBody BefogadoCrudDto befogadoCrudDto) {
         return befogadoService.updateBefogado(id, befogadoCrudDto);
+    }
+    @PutMapping("/{id}/athelyezes-dolgozova")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> athelyezesDolgozova(@PathVariable Long id) {
+        befogadoService.athelyezesDolgozova(id);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")

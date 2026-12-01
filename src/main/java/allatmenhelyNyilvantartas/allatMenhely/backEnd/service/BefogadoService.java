@@ -18,6 +18,7 @@ public interface BefogadoService {
     BefogadoTeljesLekeresDto updateBefogado(Long id, BefogadoCrudDto befogadoCrudDto);
 
     BefogadoDisplayDto getSajatBefogado(String username);
+    void athelyezesDolgozova(Long id);
 
     void deleteBefogado(Long id);
 }
